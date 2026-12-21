@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>ImpresionLotes.Core</RootNamespace>
+    <Description>Lógica de negocio de la aplicación de impresión por lotes de PDF (especificación v1.0).</Description>
+  </PropertyGroup>
+
+</Project>

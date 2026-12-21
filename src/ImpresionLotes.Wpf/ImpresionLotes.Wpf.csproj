@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>ImpresionLotes.Wpf</RootNamespace>
+    <AssemblyName>ImpresionLotes</AssemblyName>
+    <Version>1.0.0</Version>
+    <Description>Aplicación de impresión por lotes de PDF (especificación v1.0).</Description>
+    <ApplicationIcon>..\..\Impresora_stack.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>es-MX</SatelliteResourceLanguages>
+    <!-- Permite compilar el proyecto WPF (no ejecutarlo) desde Linux/macOS, útil para CI. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\Impresora_stack.ico" Link="Assets\Impresora_stack.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- MVVM: view models con atributos fuente (§8.1). -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <!-- Motor de PDF: PDFium, el mismo de Chromium, vía PDFtoImage/SkiaSharp (§8.1).
+         El PdfiumViewer clásico de NuGet ya no recibe mantenimiento y no compila en .NET 10. -->
+    <PackageReference Include="PDFtoImage" Version="6.0.0" />
+    <!-- Exportación de la selección a un PDF combinado (RF-10). -->
+    <PackageReference Include="PDFsharp" Version="6.1.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ImpresionLotes.Core\ImpresionLotes.Core.csproj" />
+    <ProjectReference Include="..\ImpresionLotes.Presentation\ImpresionLotes.Presentation.csproj" />
+  </ItemGroup>
+
+</Project>

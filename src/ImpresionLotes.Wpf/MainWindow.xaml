@@ -1,0 +1,174 @@
+<Window x:Class="ImpresionLotes.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:ImpresionLotes.Presentation.ViewModels;assembly=ImpresionLotes.Presentation"
+        Title="Impresión por lotes"
+        Icon="/ImpresionLotes;component/Assets/Impresora_stack.ico"
+        Width="1080" Height="720" MinWidth="860" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        AllowDrop="True"
+        Loaded="Window_Loaded">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <!-- 1. Barra de acciones (§7.1) -->
+            <RowDefinition Height="Auto" />
+            <!-- 2. Zona de arrastre: grande vacía, franja delgada con archivos -->
+            <RowDefinition Height="Auto" />
+            <!-- 3. Barra de reglas rápidas, siempre visible, regla estrella al inicio -->
+            <RowDefinition Height="Auto" />
+            <!-- 4. Lista de archivos -->
+            <RowDefinition Height="*" />
+            <!-- 5. Barra de resumen fija -->
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ── Barra de acciones ─────────────────────────────────────────── -->
+        <DockPanel Grid.Row="0" Margin="12,12,12,8" LastChildFill="False">
+            <Button Style="{StaticResource BotonSecundario}" Content="Elegir archivos"
+                    Command="{Binding ElegirArchivosCommand}" Margin="0,0,8,0" />
+            <ToggleButton x:Name="TglModoAvanzado" Content="Modo avanzado"
+                          IsChecked="{Binding ModoAvanzado}" />
+            <Button DockPanel.Dock="Right" Style="{StaticResource BotonSecundario}" Content="Preferencias…"
+                    Command="{Binding AbrirPreferenciasCommand}" Margin="0,0,8,0" />
+        </DockPanel>
+
+        <!-- ── Zona de arrastre (§7.1) ───────────────────────────────────── -->
+        <Border x:Name="ZonaArrastre" Grid.Row="1" Height="120" Margin="12,0,12,8"
+                BorderBrush="#9AA0A6" BorderThickness="2" CornerRadius="8"
+                Background="{StaticResource FondoFranja}" Drop="ZonaArrastre_DragDrop"
+                DragOver="ZonaArrastre_DragOver" DragLeave="ZonaArrastre_DragLeave"
+                Visibility="{Binding ZonaArrastreGrande, Converter={StaticResource BoolAVisibilidad}}">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="Arrastra tus PDF aquí" FontSize="20" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextoSecundario}" HorizontalAlignment="Center" />
+                <TextBlock Text="También puedes soltar carpetas completas" FontSize="13"
+                           Foreground="{StaticResource TextoSecundario}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+            </StackPanel>
+        </Border>
+        <Border x:Name="FranjaArrastre" Grid.Row="1" Height="28" Margin="12,0,12,8"
+                BorderBrush="#9AA0A6" BorderThickness="1,1,1,1" CornerRadius="6" Background="{StaticResource FondoFranja}"
+                Drop="ZonaArrastre_DragDrop" DragOver="ZonaArrastre_DragOver" DragLeave="ZonaArrastre_DragLeave"
+                Visibility="{Binding ZonaArrastreGrande, Converter={StaticResource BoolAVisibilidadInversa}}">
+            <TextBlock Text="Suelta aquí más PDF para agregarlos" FontSize="12"
+                       Foreground="{StaticResource TextoSecundario}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+
+        <!-- ── Barra de reglas rápidas (RF-04) ───────────────────────────── -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="12,0,12,8">
+            <Border Background="#E6F4EA" CornerRadius="6" Padding="8,4" Margin="0,0,10,0">
+                <StackPanel Orientation="Horizontal">
+                    <!-- Regla estrella, destacada al inicio de la barra -->
+                    <TextBlock Text="Página" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,4,0" />
+                    <TextBox x:Name="CajaN" Width="36" Text="{Binding PaginaN, UpdateSourceTrigger=PropertyChanged}"
+                             VerticalAlignment="Center" TextAlignment="Center" />
+                    <TextBlock Text="de cada archivo" VerticalAlignment="Center" FontWeight="SemiBold" Margin="4,0,0,0" />
+                    <Button Style="{StaticResource BotonPrimario}" Content="Aplicar" Margin="8,0,0,0" Padding="12,4"
+                            Command="{Binding AplicarReglaEstrellaCommand}" />
+                </StackPanel>
+            </Border>
+            <Button Style="{StaticResource BotonSecundario}" Content="Todas" Command="{Binding AplicarTodasCommand}" Margin="0,0,6,0" />
+            <Button Style="{StaticResource BotonSecundario}" Content="Ninguna" Command="{Binding AplicarNingunaCommand}" Margin="0,0,6,0" />
+            <Button Style="{StaticResource BotonSecundario}" Content="Pares" Command="{Binding AplicarParesCommand}" Margin="0,0,6,0" />
+            <Button Style="{StaticResource BotonSecundario}" Content="Impares" Command="{Binding AplicarImparesCommand}" Margin="0,0,6,0" />
+            <StackPanel Orientation="Horizontal" Margin="4,0,0,0"
+                        Visibility="{Binding ModoAvanzado, Converter={StaticResource BoolAVisibilidad}}">
+                <TextBox Width="110" Text="{Binding TextoRango, UpdateSourceTrigger=PropertyChanged}"
+                         VerticalAlignment="Center" ToolTip="Escribe un rango como 1-3, 5, 8-" />
+                <Button Style="{StaticResource BotonSecundario}" Content="Aplicar rango"
+                        Command="{Binding AplicarRangoCommand}" Margin="6,0,0,0" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- ── Lista de archivos (RF-02, RF-03) ─────────────────────────── -->
+        <ListBox Grid.Row="3" Margin="12,0,12,8" HorizontalContentAlignment="Stretch"
+                 ItemsSource="{Binding Archivos}"
+                 ScrollViewer.CanContentScroll="True"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 VirtualizingPanel.IsVirtualizing="True"
+                 VirtualizingPanel.VirtualizationMode="Recycling"
+                 VirtualizingPanel.ScrollUnit="Pixel"
+                 AlternationCount="1">
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:ArchivoItemViewModel}">
+                    <Border Margin="2" Padding="8" CornerRadius="6" BorderBrush="#E0E0E0" BorderThickness="1">
+                        <StackPanel>
+                            <!-- Fila del archivo: nombre, páginas, seleccionadas, quitar, expandir -->
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="✕" Width="24" Height="24" Margin="8,0,0,0"
+                                        Command="{Binding QuitarCommand}" ToolTip="Quitar de la lista"
+                                        Style="{StaticResource BotonSecundario}" Padding="0" />
+                                <Button DockPanel.Dock="Right" Content="▾" Width="24" Height="24" Margin="8,0,0,0"
+                                        Command="{Binding AlternarExpansionCommand}" ToolTip="Ver miniaturas"
+                                        Style="{StaticResource BotonSecundario}" Padding="0" />
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" FontSize="14" Margin="0,0,10,0" />
+                                    <TextBlock Foreground="{StaticResource TextoSecundario}" VerticalAlignment="Center">
+                                        <Run Text="{Binding TotalPaginas, Mode=OneWay}" /><Run Text=" páginas · " />
+                                        <Run Text="{Binding PaginasSeleccionadas, Mode=OneWay}" /><Run Text=" seleccionadas" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <!-- Aviso del archivo: “Este archivo no tiene página 2” (RF-04) -->
+                            <TextBlock Text="{Binding Aviso}" Foreground="{StaticResource AvisoRojo}"
+                                       FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"
+                                       Visibility="{Binding TieneAviso, Converter={StaticResource BoolAVisibilidad}}" />
+
+                            <!-- Campo de rangos sincronizado con las miniaturas (RF-05, modo avanzado) -->
+                            <TextBox Margin="0,6,0,0" Width="220" HorizontalAlignment="Left"
+                                     Text="{Binding TextoRango, UpdateSourceTrigger=PropertyChanged}"
+                                     Visibility="{Binding ModoAvanzado, Converter={StaticResource BoolAVisibilidad}}"
+                                     Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}" />
+
+                            <!-- Rejilla de miniaturas, visible al expandir (RF-03) -->
+                            <ItemsControl ItemsSource="{Binding Paginas}" Margin="0,8,0,0"
+                                          Visibility="{Binding Expandido, Converter={StaticResource BoolAVisibilidad}}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:PaginaViewModel}">
+                                        <Border Width="118" Margin="4" CornerRadius="4" Padding="4"
+                                                BorderThickness="2"
+                                                BorderBrush="{Binding Marcada, Converter={StaticResource BoolABorde}}"
+                                                Background="White" Cursor="Hand"
+                                                MouseLeftButtonDown="Miniatura_Click">
+                                            <StackPanel>
+                                                <Image Width="96" Height="128" Stretch="Uniform"
+                                                       Source="{Binding Miniatura}" />
+                                                <TextBlock Text="{Binding Etiqueta}" FontSize="12"
+                                                           HorizontalAlignment="Center" Margin="0,4,0,0" />
+                                                <TextBlock Text="✓" Foreground="Green" FontWeight="Bold"
+                                                           HorizontalAlignment="Center" Margin="0,2,0,0"
+                                                           Visibility="{Binding Marcada, Converter={StaticResource BoolAVisibilidad}}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- ── Barra de resumen fija (§7.1, O5/RNF-04) ───────────────────── -->
+        <Border Grid.Row="4" Background="White" BorderBrush="#DADCE0" BorderThickness="0,1,0,0" Padding="16,10">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource BotonPrimario}" Content="Imprimir"
+                        FontSize="18" Padding="28,10" Command="{Binding ImprimirCommand}"
+                        IsEnabled="{Binding PuedeImprimir}" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding ResumenTexto}" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Text="Marca al menos una página para poder imprimir" FontSize="12"
+                               Foreground="{StaticResource TextoSecundario}"
+                               Visibility="{Binding NoHaySeleccion, Converter={StaticResource BoolAVisibilidad}}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

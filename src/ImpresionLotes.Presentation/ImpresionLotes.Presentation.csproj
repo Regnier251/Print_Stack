@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>ImpresionLotes.Presentation</RootNamespace>
+    <Version>1.0.0</Version>
+    <Description>View models y abstracciones de interfaz de ImpresionLotes: la misma lógica de UI sin depender de Windows, para poder probarla con xUnit en cualquier plataforma.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- MVVM: view models con atributos fuente (§8.1). -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ImpresionLotes.Core\ImpresionLotes.Core.csproj" />
+  </ItemGroup>
+
+</Project>

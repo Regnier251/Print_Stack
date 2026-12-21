@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ImpresionLotes.Core/ImpresionLotes.Core.csproj" />
+    <Project Path="src/ImpresionLotes.Presentation/ImpresionLotes.Presentation.csproj" />
+    <Project Path="src/ImpresionLotes.Wpf/ImpresionLotes.Wpf.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ImpresionLotes.Core.Tests/ImpresionLotes.Core.Tests.csproj" />
+    <Project Path="tests/ImpresionLotes.Presentation.Tests/ImpresionLotes.Presentation.Tests.csproj" />
+  </Folder>
+</Solution>

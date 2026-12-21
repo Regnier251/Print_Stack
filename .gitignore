@@ -1,0 +1,10 @@
+bin/
+obj/
+*.user
+.vs/
+*.binlog
+TestResults/
+*.lote.tmp
+publish/
+installer
+artifacts/
